@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="description" content="HI DANCE STUDIO 영수증 생성 프로그램">
+    <link rel="manifest" href="./manifest.json">
+    <title>영수증 생성 프로그램</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .preview-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+
+        @media (max-width: 768px) {
+            .input-section,
+            .preview-section {
+                padding: 20px;
+            }
+
+            .preview-section {
+                position: relative;
+                top: 0;
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        input[type="email"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            input[type="number"],
+            input[type="text"],
+            input[type="email"],
+            select {
+                padding: 14px;
+                font-size: 16px;
+                -webkit-appearance: none;
+                -moz-appearance: none;
+                appearance: none;
+            }
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .radio-option input[type="radio"] {
+            width: auto;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+            touch-action: manipulation;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        button.secondary {
+            background-color: #2196F3;
+            margin-top: 10px;
+        }
+
+        button.secondary:hover {
+            background-color: #0b7dda;
+        }
+
+        @media (max-width: 768px) {
+            button {
+                padding: 16px;
+                font-size: 18px;
+                min-height: 48px;
+            }
+        }
+
+        .receipt {
+            width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .receipt {
+                width: 100%;
+                max-width: 400px;
+                padding: 12px;
+            }
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .receipt-header img {
+            max-width: 70%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .amount {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .amount-plus {
+            font-size: 16px;
+            color: black;
+            display: inline;
+        }
+
+        .amount-value {
+            font-size: 42px;
+            color: #4CAF50;
+            font-weight: bold;
+            display: inline;
+        }
+
+        .date {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .divider {
+            height: 1px;
+            background-color: #e0e0e0;
+            margin: 8px 0;
+        }
+
+        .info-section {
+            margin: 8px 0;
+        }
+
+        .info-label {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .class-rate {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .stamp {
+            text-align: center;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .stamp img {
+            max-width: 160px;
+            height: auto;
+            display: inline-block;
+            transform: rotate(-5deg);
+        }
+
+        .address {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .form-group {
+                margin-bottom: 15px;
+            }
+
+            .radio-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .radio-option {
+                padding: 8px;
+            }
+
+            .amount-value {
+                font-size: 36px;
+            }
+
+            .info-label,
+            .info-value {
+                font-size: 16px;
+            }
+
+            .class-rate {
+                font-size: 16px;
+            }
+
+            .stamp img {
+                max-width: 140px;
+            }
+
+            .address {
+                font-size: 12px;
+                margin-top: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+
+            .input-section,
+            .preview-section {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 20px;
+                margin-bottom: 15px;
+            }
+
+            .receipt {
+                padding: 10px;
+            }
+
+            .amount-value {
+                font-size: 32px;
+            }
+
+            .stamp img {
+                max-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="input-section">
+            <h1>영수증 생성 프로그램</h1>
+            
+            <form id="receiptForm">
+                <div class="form-group">
+                    <label for="amount">How much? $</label>
+                    <input type="number" id="amount" step="0.01" min="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label>결제 방법</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="cash" name="payment" value="Cash" required>
+                            <label for="cash">Cash</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="zelle" name="payment" value="Zelle Money Received" required>
+                            <label for="zelle">Zelle</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="check" name="payment" value="Check" required>
+                            <label for="check">Check</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="classOption">클래스 옵션</label>
+                    <select id="classOption" required>
+                        <option value="">선택하세요</option>
+                        <option value='{"name":"Per class","rate":"$30/hr","memo":"Per class"}'>1. Per class : $30/hr</option>
+                        <option value='{"name":"Basic - 1 Class/Week","rate":"$100/Month","memo":"Basic"}'>2. Basic - 1 Class/Week : $100/Month</option>
+                        <option value='{"name":"Standard(A) - 2 Classes/Week","rate":"$180/Month","memo":"Standard(A)"}'>3. Standard(A) - 2 Classes/Week : $180/Month</option>
+                        <option value='{"name":"Standard(B) - 3 Classes/Week","rate":"$250/Month","memo":"Standard(B)"}'>4. Standard(B) - 3 Classes/Week : $250/Month</option>
+                        <option value='{"name":"Unlimited","rate":"$400/Month","memo":"Unlimited"}'>5. Unlimited : $400/Month</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="memo">Memo (선택사항)</label>
+                    <input type="text" id="memo" placeholder="메모를 입력하세요">
+                </div>
+
+                <div class="form-group">
+                    <label for="senderName">보낸 사람 이름 (선택사항)</label>
+                    <input type="text" id="senderName" placeholder="Customer">
+                </div>
+
+                <button type="button" onclick="generateReceipt()">영수증 생성</button>
+                <button type="button" class="secondary" onclick="downloadImage()">이미지로 다운로드</button>
+            </form>
+        </div>
+
+        <div class="preview-section">
+            <h1>영수증 미리보기</h1>
+            <div id="receipt" class="receipt hidden">
+                <div class="receipt-header">
+                    <img src="https://static.wixstatic.com/media/e9143e_02e926b929d34f90a2331104fb98b21a~mv2.png" alt="HI DANCE STUDIO" crossorigin="anonymous">
+                </div>
+
+                <div class="amount">
+                    <span class="amount-plus">+</span>
+                    <span class="amount-value" id="receiptAmount">$0.00</span>
+                </div>
+
+                <div class="date" id="receiptDate"></div>
+
+                <div class="divider"></div>
+
+                <div class="info-section">
+                    <div class="info-value" id="receiptSender">CUSTOMER</div>
+                    <div class="info-label" id="receiptPayment">Cash</div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="info-section">
+                    <div class="info-label">Memo</div>
+                    <div class="info-value" id="receiptMemo">-</div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="info-section">
+                    <div class="info-label">Appears on your statement as:</div>
+                    <div class="info-value" id="receiptStatement">-</div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="class-rate" id="receiptClassRate">-</div>
+
+                <div class="stamp">
+                    <img src="https://static.wixstatic.com/media/e9143e_72a6ee4bce834a5aafc17e590a51d608~mv2.png" alt="PAYMENT RECEIVED" crossorigin="anonymous">
+                </div>
+
+                <div class="address">
+                    HI dance<br>
+                    249-11 2FL Northern Blvd<br>
+                    Little Neck, NY 11363
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        let receiptData = {};
+
+        function formatDate() {
+            const today = new Date();
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 
+                          'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            const dayName = days[today.getDay()];
+            const monthName = months[today.getMonth()];
+            const day = today.getDate();
+            const year = today.getFullYear();
+            
+            return `Posted on ${dayName}, ${monthName} ${day}, ${year}`;
+        }
+
+        function generateReceipt() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const payment = document.querySelector('input[name="payment"]:checked');
+            const classOption = document.getElementById('classOption').value;
+            const memo = document.getElementById('memo').value || '';
+            const senderName = document.getElementById('senderName').value || 'Customer';
+
+            if (!amount || amount <= 0) {
+                alert('올바른 금액을 입력해주세요.');
+                return;
+            }
+
+            if (!payment) {
+                alert('결제 방법을 선택해주세요.');
+                return;
+            }
+
+            if (!classOption) {
+                alert('클래스 옵션을 선택해주세요.');
+                return;
+            }
+
+            const classData = JSON.parse(classOption);
+            const paymentType = payment.value;
+
+            receiptData = {
+                amount: amount,
+                paymentType: paymentType,
+                classOption: classData.name,
+                classRate: classData.rate,
+                memo: memo,
+                senderName: senderName.toUpperCase()
+            };
+
+            // 영수증 업데이트
+            document.getElementById('receiptAmount').textContent = `$${amount.toFixed(2)}`;
+            document.getElementById('receiptDate').textContent = formatDate();
+            document.getElementById('receiptSender').textContent = receiptData.senderName;
+            document.getElementById('receiptPayment').textContent = paymentType;
+            document.getElementById('receiptMemo').textContent = memo || '-';
+            document.getElementById('receiptStatement').textContent = `${paymentType} from ${receiptData.senderName}`;
+            document.getElementById('receiptClassRate').textContent = `${classData.name} - ${classData.rate}`;
+
+            // 영수증 표시
+            document.getElementById('receipt').classList.remove('hidden');
+        }
+
+        function downloadImage() {
+            if (document.getElementById('receipt').classList.contains('hidden')) {
+                alert('먼저 영수증을 생성해주세요.');
+                return;
+            }
+
+            const receiptElement = document.getElementById('receipt');
+            
+            html2canvas(receiptElement, {
+                backgroundColor: '#ffffff',
+                scale: 2,
+                logging: false,
+                useCORS: true,
+                allowTaint: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+                link.download = `receipt_${timestamp}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+
+        // Enter 키로 폼 제출 방지
+        document.getElementById('receiptForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            generateReceipt();
+        });
+
+        // Service Worker 등록
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+                    .then((registration) => {
+                        console.log('Service Worker registered:', registration);
+                        // 업데이트 확인
+                        registration.update();
+                    })
+                    .catch((error) => {
+                        console.log('Service Worker registration failed:', error);
+                        // 404 에러는 무시 (아이콘 파일이 없을 수 있음)
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
