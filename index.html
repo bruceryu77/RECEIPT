@@ -392,6 +392,7 @@
                         <option value='{"name":"Standard(A) - 2 Classes/Week","rate":"$180/Month","memo":"Standard(A)"}'>3. Standard(A) - 2 Classes/Week : $180/Month</option>
                         <option value='{"name":"Standard(B) - 3 Classes/Week","rate":"$250/Month","memo":"Standard(B)"}'>4. Standard(B) - 3 Classes/Week : $250/Month</option>
                         <option value='{"name":"Unlimited","rate":"$400/Month","memo":"Unlimited"}'>5. Unlimited : $400/Month</option>
+                        <option value='{"name":"Private Lesson","rate":"","memo":"Private Lesson"}'>6. Private Lesson</option>
                     </select>
                 </div>
 
@@ -414,7 +415,7 @@
             <h1>영수증 미리보기</h1>
             <div id="receipt" class="receipt hidden">
                 <div class="receipt-header">
-                    <img src="https://static.wixstatic.com/media/e9143e_02e926b929d34f90a2331104fb98b21a~mv2.png" alt="HI DANCE STUDIO" crossorigin="anonymous">
+                    <img src="https://static.wixstatic.com/media/e9143e_21950b8e52d24418b3049d86ec7f192c~mv2.png" alt="HI DANCE STUDIO" crossorigin="anonymous">
                 </div>
 
                 <div class="amount">
@@ -521,7 +522,9 @@
             document.getElementById('receiptPayment').textContent = paymentType;
             document.getElementById('receiptMemo').textContent = memo || '-';
             document.getElementById('receiptStatement').textContent = `${paymentType} from ${receiptData.senderName}`;
-            document.getElementById('receiptClassRate').textContent = `${classData.name} - ${classData.rate}`;
+            document.getElementById('receiptClassRate').textContent = classData.rate
+                ? `${classData.name} - ${classData.rate}`
+                : classData.name;
 
             // 영수증 표시
             document.getElementById('receipt').classList.remove('hidden');
