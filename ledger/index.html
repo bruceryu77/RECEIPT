@@ -42,7 +42,8 @@ td.cat{color:var(--mute);font-size:13px;white-space:nowrap}
 tr.grp td{background:var(--accbg);font-weight:600;font-size:13px;color:var(--acc);padding:6px}
 td input{width:100%;border:1px solid transparent;background:transparent;color:var(--ink);padding:6px;border-radius:6px;min-height:36px}
 td input:hover{border-color:var(--rule)}td input:focus{border-color:var(--acc);background:var(--field)}
-td.n input{text-align:right;width:88px}td.q input{width:60px}
+td.nm{min-width:200px}.nmt{padding:6px;border:1px solid transparent;border-radius:6px;line-height:1.35;overflow-wrap:anywhere}body.ed .nmt:hover{border-color:var(--rule)}.nmt:focus{border-color:var(--acc);background:var(--field);outline:0}
+td.n input{text-align:right;width:88px;border-color:var(--rule);background:var(--field)}td.q input{width:60px}
 .m.pos{color:var(--ok)}.m.neg{color:var(--bad)}
 .del{min-height:36px;padding:0 10px;color:var(--bad);background:transparent;border-color:transparent}
 .del:hover{border-color:var(--bad)}
@@ -58,7 +59,7 @@ textarea{width:100%;min-height:160px;font:13px/1.5 ui-monospace,monospace;backgr
 .toast.on{display:flex}.toast button{min-height:36px;background:transparent;color:var(--bg);border-color:var(--bg)}
 @media(prefers-reduced-motion:no-preference){tr.flash td{animation:fl 1.2s}@keyframes fl{from{background:var(--accbg)}}}
 @media(max-width:760px){.add{grid-template-columns:1fr 1fr}.add input:first-child{grid-column:1/-1}.share{grid-template-columns:1fr}}
-@media(max-width:600px){table{font-size:13px}td.n input{width:72px}}
+@media(max-width:600px){table{font-size:13px}td.n input{width:72px}td.nm{min-width:170px}}
 </style>
 </head>
 <body>
@@ -153,8 +154,8 @@ function render(){
     if(cat!==last){html+=`<tr class="grp"><td colspan="9">${esc(cat)}</td></tr>`;last=cat}
     k++;
     const co=costs[i.id],n=+i.qty||0,m=(co!=null&&i.retail)?(i.retail-co)/i.retail*100:null;
-    const inp=(f,v,cls,step)=>canEdit?`<input data-id="${esc(i.id)}" data-f="${f}" value="${esc(v??'')}" ${step?`type="number" min="0" step="${step}" inputmode="decimal"`:''} aria-label="${f}">`:esc(f==='name'?v:(f==='qty'?v:money(v)));
-    html+=`<tr data-row="${esc(i.id)}"><td class="n note">${k}</td><td>${inp('name',i.name)}</td><td class="n q">${inp('qty',i.qty,'',1)}</td>`+
+    const inp=(f,v,cls,step)=>canEdit?`<input data-id="${esc(i.id)}" data-f="${f}" value="${esc(v??'')}" ${step?`type="number" min="0" step="${step}" inputmode="decimal"${step<1?' placeholder="$0.00"':''}`:''} aria-label="${f}">`:esc(f==='name'?v:(f==='qty'?v:money(v)));
+    html+=`<tr data-row="${esc(i.id)}"><td class="n note">${k}</td><td class="nm"><div class="nmt" data-id="${esc(i.id)}" data-nm="1"${canEdit?' contenteditable="plaintext-only" role="textbox" aria-label="품목명"':''}>${esc(i.name)}</div></td><td class="n q">${inp('qty',i.qty,'',1)}</td>`+
       `<td class="n cost">${inp('cost',co,'',0.01)}</td><td class="n">${inp('retail',i.retail,'',0.01)}</td>`+
       `<td class="n cost m ${m==null?'':m>=0?'pos':'neg'}">${m==null?'—':m.toFixed(1)+'%'}</td>`+
       `<td class="n cost">${co==null?'—':money(co*n)}</td><td class="n">${i.retail==null?'—':money(i.retail*n)}</td>`+
@@ -167,7 +168,13 @@ function render(){
 }
 let loaded=false;
 
-$('tb').addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender)render()},0));
+$('tb').addEventListener('keydown',e=>{if(e.target.dataset.nm&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('tb').addEventListener('focusout',e=>{
+  const el=e.target;
+  if(el.dataset&&el.dataset.nm&&canEdit&&db){const it=items.find(x=>x.id===el.dataset.id),v=el.textContent.replace(/\s+/g,' ').trim();
+    if(it){if(!v)el.textContent=it.name;else if(v!==it.name){it.name=v;write('items/'+it.id,()=>db.doc('items/'+it.id).update({name:v}));pendingRender=true}}}
+  setTimeout(()=>{if(pendingRender)render()},0);
+});
 $('tb').addEventListener('change',e=>{
   const el=e.target;if(!el.dataset.f||!db)return;
   const id=el.dataset.id,f=el.dataset.f,it=items.find(x=>x.id===id);if(!it)return;
